@@ -14,6 +14,7 @@ import {
   Pencil,
 } from "lucide-react";
 import { toast } from "sonner";
+import { downloadFile } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -241,19 +242,13 @@ export function ReceiptHistory() {
               <DropdownMenuContent className="bg-zinc-900 border-white/20 text-zinc-200">
                 <DropdownMenuItem
                   className="cursor-pointer hover:bg-white/10"
-                  onClick={() => {
-                    window.location.href =
-                      "/api/export?format=csv&type=receipts";
-                  }}
+                  onClick={() => downloadFile("/api/export?format=csv&type=receipts")}
                 >
                   Export CSV
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="cursor-pointer hover:bg-white/10"
-                  onClick={() => {
-                    window.location.href =
-                      "/api/export?format=json&type=receipts";
-                  }}
+                  onClick={() => downloadFile("/api/export?format=json&type=receipts")}
                 >
                   Export JSON
                 </DropdownMenuItem>

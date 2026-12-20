@@ -38,7 +38,7 @@ async function seedDemoAccount(userId: string) {
                 { name: 'Sourdough Bread', quantity: 1, unitPrice: 1.45, totalPrice: 1.45, category: 'groceries' },
                 { name: 'Cheddar Cheese 400g', quantity: 1, unitPrice: 2.75, totalPrice: 2.75, category: 'groceries' },
                 { name: 'Free Range Eggs (6)', quantity: 1, unitPrice: 2.10, totalPrice: 2.10, category: 'groceries' },
-                { name: 'Chicken Breast 500g', quantity: 2, unitPrice: 3.50, totalPrice: 7.00, category: 'groceries' },
+                { name: 'Chicken Breast 500g', quantity: 2, unitPrice: 4.50, totalPrice: 9.00, category: 'groceries' },
                 { name: 'Pasta Sauce', quantity: 2, unitPrice: 1.35, totalPrice: 2.70, category: 'groceries' },
             ],
             subtotal: '19.78',

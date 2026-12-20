@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cn } from '../utils';
+import { cn, receiptCategory } from '../utils';
 
 describe('cn', () => {
     it('joins class names', () => {
@@ -30,5 +30,23 @@ describe('cn', () => {
 
     it('handles object syntax', () => {
         expect(cn({ 'text-white': true, 'text-black': false })).toBe('text-white');
+    });
+});
+
+const item = (category: string, totalPrice: number) => ({
+    name: 'x', quantity: 1, unitPrice: totalPrice, totalPrice, category,
+}) as never;
+
+describe('receiptCategory', () => {
+    it('returns the category with the highest total spend', () => {
+        expect(receiptCategory({ items: [item('groceries', 5), item('dining', 3), item('dining', 4)] })).toBe('dining');
+    });
+
+    it('normalises case', () => {
+        expect(receiptCategory({ items: [item('Healthcare', 10)] })).toBe('healthcare');
+    });
+
+    it('falls back to "other" when there are no items', () => {
+        expect(receiptCategory({ items: [] })).toBe('other');
     });
 });

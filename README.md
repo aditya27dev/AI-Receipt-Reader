@@ -4,7 +4,7 @@ A full-stack financial platform that ingests, extracts, and reconciles accountin
 
 [![CI](https://github.com/aditya27dev/ai-receipt-reader/actions/workflows/ci.yml/badge.svg)](https://github.com/aditya27dev/ai-receipt-reader/actions)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript)](https://www.typescriptlang.org/)
-[![Next.js](https://img.shields.io/badge/Next.js-16.2-black?logo=next.js)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5-black?logo=next.js)](https://nextjs.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Drizzle_ORM-336791?logo=postgresql)](https://orm.drizzle.team/)
 [![Tests](https://img.shields.io/badge/Tests-Vitest-yellow?logo=vitest)](https://vitest.dev/)
 
