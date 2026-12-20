@@ -78,6 +78,13 @@ export async function rateLimit(
         limiterCache.set(key, createUpstashLimiter(options.limit, options.windowMs));
     }
     const limiter = limiterCache.get(key)!;
-    const result = await limiter.limit(identifier);
-    return { success: result.success, remaining: result.remaining };
+    try {
+        const result = await limiter.limit(identifier);
+        return { success: result.success, remaining: result.remaining };
+    } catch (err) {
+        // An Upstash outage (or a deleted/misconfigured database) must not take
+        // down every rate-limited route. Degrade to the per-instance limiter.
+        console.error('Upstash rate limiter failed; falling back to in-memory limiter', err);
+        return inMemoryRateLimit(identifier, options);
+    }
 }
