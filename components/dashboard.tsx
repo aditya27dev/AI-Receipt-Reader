@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { StoredReceipt } from "@/lib/db";
+import { receiptCategory } from "@/lib/utils";
 import { motion, useMotionValue, animate } from "framer-motion";
 import {
   AreaChart,
@@ -102,55 +104,43 @@ export function Dashboard({ onNavigate, onScanClick }: DashboardProps) {
         const res = await fetch("/api/receipts?limit=100");
         if (!res.ok) throw new Error("fetch failed");
         const data = await res.json();
-        const receipts: Array<{
-          id: string;
-          metadata: Record<string, string | number>;
-        }> = data.receipts ?? [];
+        const receipts: StoredReceipt[] = data.receipts ?? [];
 
-        const totalSpend = receipts.reduce(
-          (s, r) => s + (Number(r.metadata.total) || 0),
-          0,
-        );
+        const totalSpend = receipts.reduce((s, r) => s + (Number(r.total) || 0), 0);
         const avgReceipt = receipts.length ? totalSpend / receipts.length : 0;
 
-        // top category
+        // top category (by receipt count, using each receipt's dominant item category)
         const catCount: Record<string, number> = {};
         for (const r of receipts) {
-          const c = String(r.metadata.category || "other").toLowerCase();
+          const c = receiptCategory(r);
           catCount[c] = (catCount[c] || 0) + 1;
         }
         const topCategory =
           Object.entries(catCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "—";
 
-        // recent 5
-        const recentReceipts: RecentReceipt[] = receipts
-          .slice(0, 5)
-          .map((r) => ({
-            id: r.id,
-            merchant: String(r.metadata.merchant_name || "Unknown"),
-            total: Number(r.metadata.total) || 0,
-            date: String(r.metadata.purchase_date || ""),
-            category: String(r.metadata.category || "other").toLowerCase(),
-          }));
+        // recent 5 (API returns newest first)
+        const recentReceipts: RecentReceipt[] = receipts.slice(0, 5).map((r) => ({
+          id: r.id,
+          merchant: r.merchantName || "Unknown",
+          total: Number(r.total) || 0,
+          date: r.date || "",
+          category: receiptCategory(r),
+        }));
 
-        // spend last 7 days grouped by date
+        // spend on the 7 most recent days that have receipts
         const byDate: Record<string, number> = {};
-        const now = Date.now();
         for (const r of receipts) {
-          const raw = String(r.metadata.purchase_date || "");
-          const ts = Date.parse(raw);
-          if (!isNaN(ts) && now - ts < 7 * 86400000) {
-            const d = new Date(ts).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-            });
-            byDate[d] = (byDate[d] || 0) + (Number(r.metadata.total) || 0);
-          }
+          if (!r.date || isNaN(Date.parse(r.date))) continue;
+          byDate[r.date] = (byDate[r.date] || 0) + (Number(r.total) || 0);
         }
         const spendByDay: SpendPoint[] = Object.entries(byDate)
           .sort((a, b) => Date.parse(a[0]) - Date.parse(b[0]))
-          .map(([date, amount]) => ({
-            date,
+          .slice(-7)
+          .map(([iso, amount]) => ({
+            date: new Date(iso + "T00:00:00").toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+            }),
             amount: Math.round(amount * 100) / 100,
           }));
 
@@ -162,7 +152,8 @@ export function Dashboard({ onNavigate, onScanClick }: DashboardProps) {
           recentReceipts,
           spendByDay,
         });
-      } catch {
+      } catch (err) {
+        console.error("Dashboard failed to load receipts", err);
         setStats({
           totalReceipts: 0,
           totalSpend: 0,
@@ -271,7 +262,7 @@ export function Dashboard({ onNavigate, onScanClick }: DashboardProps) {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-semibold text-white">Spend Trend</h3>
-              <p className="text-xs text-zinc-500 mt-0.5">Last 7 days</p>
+              <p className="text-xs text-zinc-500 mt-0.5">Last 7 active days</p>
             </div>
             <TrendingUp className="w-4 h-4 text-violet-400" />
           </div>

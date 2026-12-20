@@ -22,6 +22,8 @@ import {
   Search,
 } from "lucide-react";
 import { useCurrency } from "@/lib/currency-context";
+import type { StoredReceipt } from "@/lib/db";
+import { receiptCategory } from "@/lib/utils";
 
 interface SearchResult {
   id: string;
@@ -99,13 +101,13 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
       );
       if (!res.ok) throw new Error("search failed");
       const data = await res.json();
-      const receipts: SearchResult[] = (data.results ?? []).map(
-        (r: { id: string; metadata: Record<string, string | number> }) => ({
+      const receipts: SearchResult[] = ((data.results ?? []) as StoredReceipt[]).map(
+        (r) => ({
           id: r.id,
-          merchant: String(r.metadata?.merchant_name || "Unknown"),
-          total: Number(r.metadata?.total) || 0,
-          date: String(r.metadata?.purchase_date || ""),
-          category: String(r.metadata?.category || "other"),
+          merchant: r.merchantName || "Unknown",
+          total: Number(r.total) || 0,
+          date: r.date || "",
+          category: receiptCategory(r),
         }),
       );
       setResults(receipts);

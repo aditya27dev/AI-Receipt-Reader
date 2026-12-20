@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { StoredTransaction } from "@/lib/db";
+import { downloadFile } from "@/lib/utils";
 import { format } from "date-fns";
 import {
   Loader2,
@@ -236,19 +237,13 @@ export function TransactionHistory() {
           <DropdownMenuContent className="bg-zinc-900 border-white/20 text-zinc-200">
             <DropdownMenuItem
               className="cursor-pointer hover:bg-white/10"
-              onClick={() => {
-                window.location.href =
-                  "/api/export?format=csv&type=transactions";
-              }}
+              onClick={() => downloadFile("/api/export?format=csv&type=transactions")}
             >
               Export CSV
             </DropdownMenuItem>
             <DropdownMenuItem
               className="cursor-pointer hover:bg-white/10"
-              onClick={() => {
-                window.location.href =
-                  "/api/export?format=json&type=transactions";
-              }}
+              onClick={() => downloadFile("/api/export?format=json&type=transactions")}
             >
               Export JSON
             </DropdownMenuItem>
